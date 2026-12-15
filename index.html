@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Portfolio</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+/* ── 토큰: 무채색 램프 + 테마 불변 오렌지 하나 ───────────────── */
+:root{
+  --contents000:#000;--contents100:#424242;--contents150:#808080;--contents200:#BDBDBD;
+  --contents300:#D4D4D4;--contents999:#FFF;
+  --bg100:#FFF;--bg200:#FAFAFA;--bg300:#F2F2F2;--modal:#FFF;
+  --divider:#D4D4D4;--divider-lite:#EBEBEB;
+  --secondary100:#FF6A0D;            /* 테마 불변 */
+  --bg-secondary100:#FFF4ED;
+  --role-red:#ED4E4E;
+  --fixed-black:#000;--fixed-white:#FFF;
+  --r-sm:4px;--r-md:6px;--r-pill:30px;
+  --shadow-2:0 4px 12px rgba(0,0,0,.1);--shadow-3:0 0 16px rgba(0,0,0,.2);
+  --ease-dec:cubic-bezier(.165,.84,.44,1);--ease-over:cubic-bezier(.54,1.5,.38,1.11);
+  --font:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,Roboto,"Helvetica Neue","Segoe UI","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --contents000:#FFF;--contents100:#EBEBEB;--contents150:#D4D4D4;--contents300:#808080;--contents999:#000;
+  --bg100:#1A1A1A;--bg200:#000;--bg300:#000;--modal:#2E2E2E;
+  --divider:#424242;--divider-lite:#2E2E2E;
+  --bg-secondary100:#331D0F;--role-red:#EB3838;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg100);color:var(--contents000);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;transition:background .2s ease-in-out,color .2s ease-in-out}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--secondary100)}
+mark{background:none;color:var(--secondary100);font-weight:600}
+:focus-visible{outline:2px solid var(--secondary100);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 72px}
+
+/* 진행바 — 오렌지는 면이 아니라 빛 */
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--secondary100);box-shadow:0 0 10px var(--secondary100),0 0 5px var(--secondary100);z-index:100;transition:width .45s var(--ease-dec),opacity .2s}
+
+/* ── 헤더: 테마와 무관하게 검정 바 ─────────────────────────── */
+header{position:sticky;top:0;z-index:50;height:60px;background:var(--fixed-black);color:var(--fixed-white)}
+header .wrap{height:100%;display:flex;align-items:center;gap:32px}
+.brand{font-size:18px;font-weight:700;letter-spacing:0;display:flex;align-items:center;gap:8px}
+.brand i{width:14px;height:14px;background:var(--fixed-white);display:inline-block}
+nav{display:flex;gap:24px;flex:1}
+nav a{font-size:16px;font-weight:500;color:#D4D4D4}
+nav a:hover{color:var(--secondary100)}
+.hdr-actions{display:flex;gap:8px}
+.btn{height:32px;padding:0 12px;border-radius:var(--r-md);font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;position:relative;transition:opacity .2s}
+.btn::after{content:"";position:absolute;inset:-6px 0}  /* 32px 버튼의 히트 영역을 44px로 */
+.btn-outline-dark{border:1px solid #808080;color:var(--fixed-white)}
+.btn-outline-dark:hover{border-color:var(--fixed-white)}
+.btn-white{background:var(--fixed-white);color:var(--fixed-black)}
+.btn-white:hover{opacity:.85}
+.btn-primary{background:var(--contents000);color:var(--contents999)}
+.btn-primary:hover{opacity:.85}
+.btn-outline{border:1px solid var(--divider);color:var(--contents000)}
+.btn-outline:hover{border-color:var(--contents000)}
+.btn-danger{color:var(--role-red);border:1px solid var(--divider)}
+.btn-danger:hover{border-color:var(--role-red)}
+.btn-lg{height:52px;padding:0 24px;border-radius:var(--r-sm);font-size:16px}
+.btn-lg::after{display:none}
+.btn[disabled]{opacity:.4;cursor:default}
+.menu-btn{display:none;width:44px;height:44px;margin-right:-12px;align-items:center;justify-content:center}
+.menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:20px;height:2px;background:var(--fixed-white);position:relative}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+.menu-btn span::before{top:-6px}.menu-btn span::after{top:6px}
+
+/* ── 히어로 ─────────────────────────────────────────────── */
+.hero{padding-top:56px;padding-bottom:32px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--contents150);margin-bottom:12px}
+.hero h1{font-size:30px;font-weight:700;line-height:1.3;max-width:720px}
+.hero p.lead{font-size:16px;color:var(--contents100);margin-top:12px;max-width:640px}
+.stats{display:flex;gap:40px;margin-top:32px}
+.stat b{display:block;font-size:22px;font-weight:700}
+.stat span{font-size:12px;font-weight:500;color:var(--contents150)}
+.search{display:flex;gap:12px;margin-top:40px}
+.search label{flex:1;position:relative;max-width:817px}
+.search svg{position:absolute;left:20px;top:50%;transform:translateY(-50%);color:var(--contents150)}
+.search input{width:100%;height:52px;border:0;border-radius:var(--r-sm);background:var(--bg300);padding:0 20px 0 56px;font-size:16px;outline:none;transition:box-shadow .2s}
+[data-theme="dark"] .search input{background:var(--modal)}
+.search input::placeholder{color:var(--contents150)}
+.search input:focus{box-shadow:inset 0 0 0 1px var(--contents000)}
+.search .btn-lg{width:116px}
+
+/* ── 탭 ─────────────────────────────────────────────────── */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0 20px;box-shadow:inset 0 -1px 0 var(--divider-lite);margin-bottom:24px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{height:36px;padding:0 16px;border-radius:var(--r-pill);font-size:14px;font-weight:500;color:var(--contents100);white-space:nowrap;border:1px solid var(--divider-lite);transition:all .2s ease-in-out}
+.tab:hover{color:var(--secondary100)}
+.tab[aria-selected="true"]{background:var(--contents000);color:var(--contents999);border-color:var(--contents000);font-weight:600}
+.sort{height:42px;border:1px solid var(--divider);border-radius:var(--r-sm);padding:0 12px;font-size:16px;color:#222;background:var(--bg100)}
+[data-theme="dark"] .sort{color:var(--contents000)}
+.section-h{font-size:20px;font-weight:600;color:var(--contents100)}
+
+/* ── 카드 그리드 ────────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 24px;padding-bottom:72px}
+.card{cursor:pointer;text-align:left;display:block;width:100%;align-self:start}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:var(--r-sm);overflow:hidden;background:var(--bg300);box-shadow:inset 0 0 0 1px var(--divider-lite)}
+[data-theme="dark"] .thumb{background:var(--modal)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s var(--ease-dec)}
+.card:hover .thumb img{transform:scale(1.04)}
+.thumb.v img{position:relative;object-fit:contain}
+.thumb .blur{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(18px) brightness(.55)}
+.player.v{max-width:440px}
+.player.v .stage{aspect-ratio:9/16;max-height:72vh;width:100%}
+.player.v .stage video{object-fit:contain}
+.thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--contents150)}
+.dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.8);color:#fff;font-size:12px;font-weight:600;padding:2px 6px;border-radius:var(--r-sm)}
+.src{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;font-weight:600;padding:2px 6px;border-radius:var(--r-sm)}
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;background:rgba(0,0,0,.25)}
+.play i{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;transform:scale(.85);transition:transform .45s var(--ease-over)}
+.card:hover .play{opacity:1}.card:hover .play i{transform:scale(1)}
+.card h3{font-size:16px;font-weight:600;margin-top:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .2s}
+.card:hover h3{color:var(--secondary100)}
+.meta{font-size:12px;font-weight:500;color:var(--contents150);margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+.meta span+span::before{content:"·";margin-right:4px}
+.empty{grid-column:1/-1;padding:72px 24px;text-align:center;border:1px dashed var(--divider);border-radius:var(--r-sm);color:var(--contents150)}
+.empty b{display:block;font-size:18px;color:var(--contents000);margin-bottom:8px}
+.empty .btn{margin-top:20px}
+
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{height:24px;padding:0 8px;border-radius:var(--r-md);background:var(--bg300);font-size:12px;font-weight:500;color:var(--contents100);display:inline-flex;align-items:center}
+[data-theme="dark"] .chip{background:var(--modal)}
+
+/* ── 소개 / 연락 ────────────────────────────────────────── */
+.web{padding-top:72px;padding-bottom:72px;box-shadow:0 -0.5px 0 var(--contents300)}
+.web-hd{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px}
+.web-hd p{font-size:14px;color:var(--contents150)}
+.web-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:48px 24px}
+.site{display:block}
+.site .shot{position:relative;aspect-ratio:16/10;border-radius:var(--r-sm);overflow:hidden;background:var(--bg300);box-shadow:inset 0 0 0 1px var(--divider-lite)}
+.site .shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .45s var(--ease-dec)}
+.site:hover .shot img{transform:scale(1.03)}
+.site .go{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.8);color:#fff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:var(--r-md)}
+.site h3{font-size:18px;font-weight:600;margin-top:16px;transition:color .2s}
+.site:hover h3{color:var(--secondary100)}
+.site .what{font-size:14px;color:var(--contents100);margin-top:6px}
+.site .chips{margin-top:12px}
+.chip.on{background:var(--contents000);color:var(--contents999)}
+.chip.part{background:none;box-shadow:inset 0 0 0 1px var(--divider);color:var(--contents150)}
+@media (max-width:767px){.web{padding-top:48px;padding-bottom:48px}.web-grid{grid-template-columns:1fr;gap:40px}.web-hd{flex-direction:column}}
+.about{padding-top:72px;padding-bottom:72px;box-shadow:0 -0.5px 0 var(--contents300);display:grid;grid-template-columns:300px 1fr;gap:48px}
+.about h2{font-size:20px;font-weight:600;color:var(--contents100)}
+.about .bio{font-size:16px;line-height:1.6;white-space:pre-line}
+.about dl{display:grid;grid-template-columns:120px 1fr;gap:12px 24px;margin-top:32px;font-size:14px}
+.about dt{color:var(--contents150);font-weight:500}
+body:not(.admin) .admin-only{display:none!important}
+.career{list-style:none;margin-top:40px}
+.career li{display:grid;grid-template-columns:160px 1fr;gap:4px 24px;padding:20px 0;box-shadow:inset 0 -1px 0 var(--divider-lite)}
+.career .when{font-size:14px;font-weight:500;color:var(--contents150)}
+.career b{font-size:16px;font-weight:600}
+.career b small{font-size:12px;font-weight:500;color:var(--contents150);margin-left:6px}
+.career p{grid-column:2;color:var(--contents100)}
+@media (max-width:767px){.career li{grid-template-columns:1fr}.career p{grid-column:1}}
+.contact{background:var(--fixed-black);color:var(--fixed-white)}
+.contact .wrap{padding-top:56px;padding-bottom:56px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.contact h2{font-size:30px;font-weight:700;line-height:1.3}
+.contact p{color:#BDBDBD;margin-top:8px;font-size:16px}
+.contact .links{display:flex;gap:8px;flex-wrap:wrap}
+footer{font-size:12px;color:var(--contents150);padding:24px 0;background:var(--bg200)}
+
+/* ── 모달 ───────────────────────────────────────────────── */
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:none;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .2s ease-in-out}
+.dim.on{display:flex}.dim.show{opacity:1}
+.modal{background:var(--modal);border-radius:var(--r-md);box-shadow:var(--shadow-3);width:100%;max-height:calc(100vh - 48px);overflow:auto;transform:translateY(12px);transition:transform .45s var(--ease-dec)}
+.dim.show .modal{transform:none}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;box-shadow:inset 0 -1px 0 var(--divider-lite)}
+.modal-hd h2{font-size:18px;font-weight:600}
+.x{width:44px;height:44px;margin:-12px;display:flex;align-items:center;justify-content:center;color:var(--contents150)}
+.x:hover{color:var(--contents000)}
+.modal-bd{padding:24px}
+.modal-ft{display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;box-shadow:0 -0.5px 0 var(--contents300)}
+
+.player{max-width:1080px}
+.player .stage{background:#000;aspect-ratio:16/9;border-radius:var(--r-md) var(--r-md) 0 0;overflow:hidden}
+.player .stage video,.player .stage iframe{width:100%;height:100%;border:0;display:block}
+.player .info{padding:24px;display:grid;grid-template-columns:1fr auto;gap:12px 24px}
+.player h2{font-size:22px;font-weight:700;line-height:1.3}
+.blocked{width:100%;height:100%;background:#000 center/cover;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
+.blocked::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.72)}
+.blocked>div{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px}
+.blocked b{font-size:18px}.blocked span{font-size:14px;color:#BDBDBD;margin-bottom:12px}
+.player .desc{grid-column:1/-1;font-size:14px;color:var(--contents100);white-space:pre-line}
+.player .acts{display:flex;gap:8px;align-items:flex-start}
+
+.upload{max-width:640px}
+.seg{display:flex;background:var(--bg300);border-radius:var(--r-md);padding:4px;margin-bottom:24px}
+[data-theme="dark"] .seg{background:var(--bg100)}
+.seg button{flex:1;height:36px;border-radius:var(--r-sm);font-weight:500;color:var(--contents150)}
+.seg button[aria-selected="true"]{background:var(--modal);color:var(--contents000);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+[data-theme="dark"] .seg button[aria-selected="true"]{background:var(--divider)}
+.drop{border:1px dashed var(--contents200);border-radius:var(--r-sm);padding:32px 20px;text-align:center;color:var(--contents150);transition:all .2s;cursor:pointer;display:block}
+.drop:hover,.drop.over{border-color:var(--secondary100);background:var(--bg-secondary100);color:var(--contents100)}
+.drop b{display:block;color:var(--contents000);font-size:16px;margin:8px 0 4px}
+.drop.has{padding:12px;text-align:left;display:flex;gap:12px;align-items:center;cursor:default}
+.drop.has img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r-sm);background:#000}
+.drop.has b{margin:0 0 2px;font-size:14px;word-break:break-all}
+.field{margin-top:20px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.field label small{font-weight:400;color:var(--contents150);margin-left:4px}
+.inp{width:100%;height:44px;border:1px solid var(--divider);border-radius:var(--r-sm);background:var(--bg100);padding:0 12px;font-size:16px;outline:none;transition:border-color .2s}
+textarea.inp{height:96px;padding:12px;resize:vertical;line-height:1.45}
+.inp:focus{border-color:var(--contents000)}
+.inp::placeholder{color:var(--contents150)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:12px;color:var(--contents150);margin-top:6px}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:var(--contents000);color:var(--contents999);padding:15px 28px;border-radius:var(--r-md);min-width:324px;text-align:center;opacity:0;pointer-events:none;transition:all .45s var(--ease-dec);z-index:120;font-weight:500}
+.toast.on{opacity:.9;transform:translate(-50%,0)}
+
+/* ── 반응형 ─────────────────────────────────────────────── */
+@media (max-width:1145px) and (min-width:768px){.grid{grid-template-columns:repeat(3,1fr)}.wrap{padding:0 40px}}
+@media (max-width:767px){
+  .wrap{padding:0 20px}
+  nav,.hdr-actions .hide-m{display:none}
+  .menu-btn{display:flex}
+  header .wrap{justify-content:space-between}
+  nav.open{display:flex;flex-direction:column;position:absolute;top:60px;left:0;right:0;background:var(--fixed-black);padding:8px 20px 20px;gap:0}
+  nav.open a{padding:12px 0}
+  .hero{padding-top:32px;padding-bottom:24px}.hero h1{font-size:22px}
+  .stats{gap:24px}
+  .search .btn-lg{display:none}
+  .grid{grid-template-columns:1fr;gap:32px}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .about{grid-template-columns:1fr;gap:24px;padding-top:48px;padding-bottom:48px}
+  .about dl{grid-template-columns:96px 1fr}
+  .contact h2{font-size:22px}
+  .dim{padding:0;align-items:flex-end}
+  .modal{max-height:92vh;border-radius:var(--r-md) var(--r-md) 0 0}
+  .player .info{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+  .toast{min-width:0;width:calc(100% - 40px)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i><span id="brandName"></span></a>
+    <nav id="nav">
+      <a href="#works">영상</a>
+      <a href="#web">웹</a>
+      <a href="#about">소개</a>
+      <a href="#contact">연락</a>
+    </nav>
+    <div class="hdr-actions">
+      <button class="btn btn-outline-dark hide-m" id="themeBtn" aria-label="테마 전환">다크 모드</button>
+      <button class="btn btn-white admin-only" data-open-upload>영상 업로드</button>
+      <button class="menu-btn" id="menuBtn" aria-label="메뉴"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <p class="eyebrow" id="role"></p>
+    <h1 id="headline"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="stats">
+      <div class="stat"><b id="statCount">0</b><span>작업</span></div>
+      <div class="stat"><b id="statTime">0분</b><span>총 러닝타임</span></div>
+      <div class="stat"><b id="statCat">0</b><span>카테고리</span></div>
+    </div>
+    <form class="search" id="searchForm" role="search">
+      <label>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>
+        <input id="q" type="search" placeholder="제목, 태그, 클라이언트를 검색해 주세요" aria-label="작업 검색">
+      </label>
+      <button class="btn btn-primary btn-lg" type="submit">검색</button>
+    </form>
+  </section>
+
+  <section class="wrap" id="works">
+    <div class="toolbar">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-outline admin-only" id="exportBtn" style="height:42px" title="업로드한 작업을 FIXED_WORKS 형식으로 복사">배포용 목록 복사</button>
+      <select class="sort" id="sort" aria-label="정렬">
+        <option value="new">최신순</option>
+        <option value="old">오래된순</option>
+        <option value="title">제목순</option>
+      </select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="wrap web" id="web">
+    <div class="web-hd">
+      <h2 class="section-h">웹 프로젝트</h2>
+      <p><span class="chip on">전담</span> <span class="chip">참여</span> <span class="chip part">일부</span></p>
+    </div>
+    <div class="web-grid" id="webGrid"></div>
+  </section>
+
+  <section class="wrap about" id="about">
+    <h2>소개</h2>
+    <div>
+      <p class="bio" id="bio"></p>
+      <dl id="facts"></dl>
+      <ul class="career" id="career"></ul>
+    </div>
+  </section>
+</main>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div>
+      <h2>함께 만들 영상이 있나요?</h2>
+      <p id="contactLine"></p>
+    </div>
+    <div class="links" id="links"></div>
+  </div>
+</section>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<!-- 재생 모달 -->
+<div class="dim" id="playerDim" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="modal player">
+    <div class="stage" id="stage"></div>
+    <div class="info">
+      <div>
+        <h2 id="pTitle"></h2>
+        <div class="meta" id="pMeta"></div>
+      </div>
+      <div class="acts">
+        <button class="btn btn-outline admin-only" id="pEdit">수정</button>
+        <button class="btn btn-danger admin-only" id="pDel">삭제</button>
+        <button class="x" data-close aria-label="닫기"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4 4 16" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      </div>
+      <div class="chips" id="pTags"></div>
+      <p class="desc" id="pDesc"></p>
+    </div>
+  </div>
+</div>
+
+<!-- 업로드 모달 -->
+<div class="dim" id="upDim" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+  <form class="modal upload" id="upForm">
+    <div class="modal-hd">
+      <h2 id="upTitle">영상 업로드</h2>
+      <button type="button" class="x" data-close aria-label="닫기"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4 4 16" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    </div>
+    <div class="modal-bd">
+      <div class="seg" role="tablist" id="seg">
+        <button type="button" role="tab" data-mode="file" aria-selected="true">파일 업로드</button>
+        <button type="button" role="tab" data-mode="link" aria-selected="false">링크 추가</button>
+      </div>
+      <div id="modeFile">
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="video/*" hidden>
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 21V7m0 0-6 6m6-6 6 6M6 21v4h20v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>
+          <b>영상 파일을 끌어다 놓거나 클릭해 선택해 주세요</b>
+          <span>MP4 · MOV · WebM — 이 브라우저에 저장됩니다</span>
+        </label>
+      </div>
+      <div id="modeLink" hidden>
+        <div class="field" style="margin-top:0">
+          <label for="url">영상 링크</label>
+          <input class="inp" id="url" placeholder="YouTube, Vimeo 또는 .mp4 주소를 붙여넣어 주세요">
+          <p class="hint" id="urlHint">유튜브는 썸네일이 자동으로 채워집니다.</p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="title">제목</label>
+        <input class="inp" id="title" required maxlength="80" placeholder="작업 제목">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="cat">카테고리</label>
+          <input class="inp" id="cat" list="catList" placeholder="예: 광고, 뮤직비디오">
+          <datalist id="catList"></datalist>
+        </div>
+        <div class="field">
+          <label for="client">클라이언트 <small>선택</small></label>
+          <input class="inp" id="client" placeholder="예: 브랜드명">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="role2">역할 <small>선택</small></label>
+          <input class="inp" id="role2" placeholder="예: 연출, 편집, 색보정">
+        </div>
+        <div class="field">
+          <label for="date">작업일</label>
+          <input class="inp" id="date" type="month">
+        </div>
+      </div>
+      <div class="field">
+        <label for="tags">태그 <small>쉼표로 구분</small></label>
+        <input class="inp" id="tags" placeholder="모션그래픽, 4K, 드론">
+      </div>
+      <div class="field">
+        <label for="desc">설명 <small>선택</small></label>
+        <textarea class="inp" id="desc" placeholder="기획 의도, 사용 장비, 맡은 부분 등을 적어 주세요"></textarea>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button type="button" class="btn btn-outline btn-lg" data-close style="height:44px">취소</button>
+      <button type="submit" class="btn btn-primary btn-lg" id="saveBtn" style="height:44px">올리기</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   1) 여기만 고치면 됩니다 — 프로필
+   ════════════════════════════════════════════════════════════ */
+const PROFILE = {
+  name: "김민아",
+  role: "영상 마케터 · 콘텐츠 제작자",
+  headline: "기획부터 촬영, 편집, 채널 운영까지\n직접 만드는 영상 마케터입니다",
+  lead: "교육기관 홍보 영상과 SNS 콘텐츠를 직접 기획·촬영·편집하고, GA4·검색광고 데이터를 읽으며 콘텐츠를 개선합니다.",
+  bio: "촬영·보정 → 디자인 → 영상 편집 → 채널 운영까지 직접 수행하는 콘텐츠 제작자입니다. (사진 스튜디오 경력 포함 약 7년)\n삼성AXI 홍보/디자인부서에서 교육기관·과정 홍보 영상을 기획·촬영·편집하고, 블로그·SNS를 운영해 블로그 월간 순방문자를 2개월 만에 0명에서 3,000명으로 키웠습니다.\nAI 도구(Claude Code, Midjourney, Firefly 등)로 반복 업무를 자동화하는 데 익숙합니다.",
+  facts: [
+    ["영상", "Premiere Pro · After Effects · DaVinci Resolve · Vrew"],
+    ["디자인", "Photoshop · Illustrator · InDesign · Lightroom · Figma · Firefly · Midjourney"],
+    ["마케팅", "블로그·SNS·유튜브 운영 · GA4 · 네이버 검색광고"],
+    ["기타", "HTML·CSS·JS · React·TypeScript · Python 자동화"],
+    ["학력", "인천대학교 디자인학부 (컴퓨터공학 복수전공)"],
+    ["자격", "웹디자인개발기능사 · 1종 보통 운전면허"],
+  ],
+  career: [
+    ["2025.11 — 현재", "㈜삼성에이엑스아이", "홍보/디자인부서 · 주임",
+     "교육기관·과정 홍보 영상 기획·촬영·편집, 수강생 인터뷰 콘텐츠 제작, 블로그·SNS·유튜브 채널 운영. 블로그 월간 순방문자 0 → 3,000명 (운영 2개월)"],
+    ["2025.03 — 2025.09", "㈜엔에이피에스", "전임",
+     "웹·모바일 반응형 UI/UX 디자인 및 퍼블리싱, X배너·마케팅 콘텐츠·제안서 제작. 웹·앱 6건 제작 참여"],
+    ["2022.06 — 2024.05", "벨라주", "프리랜서",
+     "Photoshop 기반 인물 사진 리터칭"],
+    ["2019.01 — 2021.05", "바리스냅", "사원",
+     "사진 촬영 및 보정·리터칭, 상세페이지·홍보물·디지털 콘텐츠 제작"],
+  ],
+  email: "mina14712@gmail.com",
+  links: [
+    // ["YouTube", "https://youtube.com/@채널"],
+    // ["Instagram", "https://instagram.com/계정"],
+  ],
+};
+
+/* 업로드·수정·삭제 버튼은 내 컴퓨터(파일로 열기·localhost)에서만 보인다.
+   배포한 사이트에서 관리하려면 주소 끝에 ?edit 를 붙인다. */
+/* ════════════════════════════════════════════════════════════
+   3) 제작에 참여한 웹사이트 — scope: [이름, "on"(전담)|""(참여)|"part"(일부)]
+   ════════════════════════════════════════════════════════════ */
+const WEB_PROJECTS = [
+  { name:"DEEP RUNNERS", url:"https://deeprunners.ai/v2/index.html", shot:"sites/deeprunners.jpg",
+    what:"삼성AXI의 AI 교육 브랜드 사이트 — 교육과정·취업지원·기업교육 안내", org:"삼성에이엑스아이", when:"2026",
+    scope:[["콘텐츠 제공",""],["UI/UX",""],["QA",""]] },
+  { name:"마음이앤씨", url:"https://maumenc.co.kr/", shot:"sites/maumenc.jpg",
+    what:"건축·인테리어 기업 사이트 — 반응형, 관리자(BO) 자율 운영", org:"엔에이피에스", when:"2025.07",
+    scope:[["디자인","on"],["UI/UX","on"],["퍼블리싱","on"],["프론트엔드","part"]] },
+  { name:"ARTSITE SOJE", url:"https://artsite.ai/", shot:"sites/artsite.jpg",
+    what:"전시관 한·영 이중 언어 사이트 — React+TS, Toast UI 에디터", org:"엔에이피에스", when:"2025.06",
+    scope:[["UI/UX","on"],["퍼블리싱","on"],["프론트엔드","on"]], note:"디자인 시안은 업체 제공" },
+  { name:"대전 드림아레나", url:"https://dje.dicia.or.kr/dreamarena/", shot:"sites/dreamarena.jpg",
+    what:"대전 e스포츠 경기장 사이트 — 대회·행사, 대관, 커뮤니티 안내", org:"엔에이피에스", when:"2025.09",
+    scope:[["초기 기획","part"],["디자인","part"]] },
+];
+
+const ADMIN = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname)
+  || new URLSearchParams(location.search).has("edit");
+
+/* ════════════════════════════════════════════════════════════
+   2) 배포용 고정 작업 — 사이트에 올릴 때 영상 파일을 videos/ 폴더에
+      넣고 아래에 적어 두면 모든 방문자에게 보입니다.
+      (브라우저에서 '영상 업로드'로 올린 것은 그 브라우저에만 저장됩니다)
+   ════════════════════════════════════════════════════════════ */
+const FIXED_WORKS = [
+  // 형식: { title, category, url, thumb, duration(초), vertical(세로영상), client, role, date:"YYYY-MM", tags, desc }
+  {"title": "공연 영상 촬영 및 편집 (풀버전)", "category": "롱폼", "url": "https://youtu.be/_GV-qoau4O4", "duration": 3032, "role": "촬영·편집", "date": "2026-09", "tags": ["공연", "멀티캠", "풀영상"]},
+  {"title": "웨딩 영상 촬영 및 편집 (풀버전)", "category": "롱폼", "url": "https://youtu.be/VL-vcZcdtkk", "thumb": "videos/thumbs/wedding-full.jpg", "duration": 3148, "role": "촬영·편집", "date": "2026-08", "tags": ["웨딩", "풀영상"]},
+  {"title": "교육기관 인터뷰 영상 (풀버전)", "category": "롱폼", "url": "https://youtu.be/H5aAg-FuJyw", "duration": 3073, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["인터뷰", "풀영상"]},
+  {"title": "수료생 인터뷰 숏폼 — 꿈과 목표", "category": "인터뷰 숏폼", "url": "videos/조명래-short0430-copy(1)_exported.mp4", "thumb": "videos/thumbs/조명래-short0430-copy(1)_exported.jpg", "duration": 38, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "date": "2026-05", "tags": ["숏폼", "인터뷰"]},
+  {"title": "하루 종일 자료 찾다가 끝남", "category": "홍보 영상", "url": "videos/0421 (1).mp4", "thumb": "videos/thumbs/0421 (1).jpg", "duration": 24, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "date": "2026-04", "tags": ["숏폼", "교육과정 홍보"]},
+  {"title": "SAMSUNG LXP 안내 영상", "category": "홍보 영상", "url": "videos/SAMSUNG LXP 안내영상.mp4", "thumb": "videos/thumbs/SAMSUNG LXP 안내영상.jpg", "duration": 210, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "date": "2026-01", "tags": ["플랫폼 안내", "모션그래픽"]},
+  {"title": "150군데 지원하며 이력서 자동화한 방법", "category": "인터뷰 숏폼", "url": "videos/S01_v.mp4", "thumb": "videos/thumbs/S01_v.jpg", "duration": 71, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "다 틀려도 괜찮아요, '의도'만 있으면 됩니다", "category": "인터뷰 숏폼", "url": "videos/S02_v.mp4", "thumb": "videos/thumbs/S02_v.jpg", "duration": 54, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "자격증 vs 포트폴리오, 현직자의 솔직한 답", "category": "인터뷰 숏폼", "url": "videos/S03_v.mp4", "thumb": "videos/thumbs/S03_v.jpg", "duration": 70, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "기술스택 중구난방이면 면접에서 떨어집니다", "category": "인터뷰 숏폼", "url": "videos/S04_v.mp4", "thumb": "videos/thumbs/S04_v.jpg", "duration": 66, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "콘텐츠는 전부 사후 해석입니다", "category": "인터뷰 숏폼", "url": "videos/S05_v.mp4", "thumb": "videos/thumbs/S05_v.jpg", "duration": 38, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "돈이 된다는 말은 도움이 된다는 말", "category": "인터뷰 숏폼", "url": "videos/S06_v.mp4", "thumb": "videos/thumbs/S06_v.jpg", "duration": 47, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "신입 기술은 거기서 거기, 결국 매력을 파는 일", "category": "인터뷰 숏폼", "url": "videos/S07_v.mp4", "thumb": "videos/thumbs/S07_v.jpg", "duration": 86, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "요즘 제일 핫한 AI 키워드, 하네스 엔지니어링", "category": "인터뷰 숏폼", "url": "videos/S08_v.mp4", "thumb": "videos/thumbs/S08_v.jpg", "duration": 60, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "클로드 코드 쓴 사람만 뽑는 시대입니다", "category": "인터뷰 숏폼", "url": "videos/S09_v.mp4", "thumb": "videos/thumbs/S09_v.jpg", "duration": 61, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "깃허브 잔디는 노력의 증거입니다", "category": "인터뷰 숏폼", "url": "videos/S10_v.mp4", "thumb": "videos/thumbs/S10_v.jpg", "duration": 46, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "깃 이슈에 남겨두면 발표 때 스토리가 됩니다", "category": "인터뷰 숏폼", "url": "videos/S11_v.mp4", "thumb": "videos/thumbs/S11_v.jpg", "duration": 48, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "못하는 게 계속 정상, 개발자는 찾아가는 사람", "category": "인터뷰 숏폼", "url": "videos/S12_v.mp4", "thumb": "videos/thumbs/S12_v.jpg", "duration": 43, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "AI가 아직 못 배운 것, 촉각과 힘 데이터", "category": "인터뷰 숏폼", "url": "videos/S13_v.mp4", "thumb": "videos/thumbs/S13_v.jpg", "duration": 61, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "교통공학 → 미용 → 창업 실패, 그리고 AI 취업", "category": "인터뷰 숏폼", "url": "videos/S14_v.mp4", "thumb": "videos/thumbs/S14_v.jpg", "duration": 62, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "신입 안 뽑는 공고에 넣었더니 붙었다", "category": "인터뷰 숏폼", "url": "videos/S15_v.mp4", "thumb": "videos/thumbs/S15_v.jpg", "duration": 45, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "같이 듣는 사람과 비교하지 마세요", "category": "인터뷰 숏폼", "url": "videos/S16_v.mp4", "thumb": "videos/thumbs/S16_v.jpg", "duration": 45, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "고수처럼 보여도 다 같은 사람입니다", "category": "인터뷰 숏폼", "url": "videos/S17_v.mp4", "thumb": "videos/thumbs/S17_v.jpg", "duration": 40, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "재미없어도 괜찮아요, 억지로 재미를 붙였다", "category": "인터뷰 숏폼", "url": "videos/S18_v.mp4", "thumb": "videos/thumbs/S18_v.jpg", "duration": 45, "vertical": true, "client": "삼성에이엑스아이", "role": "기획·촬영·편집", "tags": ["숏폼", "현직자 인터뷰"]},
+  {"title": "홍보용 모션 영상", "category": "모션·브랜드", "url": "videos/홍보용 모션 영상.mp4", "thumb": "videos/thumbs/홍보용 모션 영상.jpg", "duration": 71, "tags": ["모션그래픽"]},
+  {"title": "짧은 홍보 영상 1", "category": "모션·브랜드", "url": "videos/짧은홍보동영상1.mp4", "thumb": "videos/thumbs/짧은홍보동영상1.jpg", "duration": 11, "tags": ["홍보"]},
+  {"title": "짧은 홍보 영상 2", "category": "모션·브랜드", "url": "videos/짧은홍보동영상2.mp4", "thumb": "videos/thumbs/짧은홍보동영상2.jpg", "duration": 11, "tags": ["홍보"]},
+];
+
+/* ─── 유틸 ─────────────────────────────────────────────── */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const fmtDur = s => { if (!s || !isFinite(s)) return ""; s = Math.round(s); const h = s/3600|0, m = (s%3600)/60|0, x = s%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(x).padStart(2,"0"); };
+const fmtDate = d => d ? d.replace(/^(\d{4})-(\d{2}).*/, "$1.$2") : "";
+
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2400); }
+function progress(p){ const b = $("#progress"); b.style.opacity = 1; b.style.width = p + "%";
+  if (p >= 100) setTimeout(() => { b.style.opacity = 0; setTimeout(() => b.style.width = 0, 200); }, 300); }
+
+function parseUrl(u){
+  u = (u || "").trim(); let m;
+  if ((m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/)))
+    return { kind:"youtube", vid:m[1], thumb:`https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` };
+  if ((m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/))) return { kind:"vimeo", vid:m[1] };
+  if (/^https?:\/\/.+|^[\w./-]+\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(u)) return { kind:"url", src:u };
+  return null;
+}
+
+/* ─── IndexedDB 저장소 ─────────────────────────────────── */
+const DB = {
+  db:null,
+  open(){ return new Promise((ok, no) => { const r = indexedDB.open("video-portfolio", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("works", { keyPath:"id" });
+    r.onsuccess = () => { this.db = r.result; ok(); }; r.onerror = () => no(r.error); }); },
+  tx(mode, fn){ return new Promise((ok, no) => { const t = this.db.transaction("works", mode); const s = t.objectStore("works");
+    const r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); },
+  all(){ return this.tx("readonly", s => s.getAll()); },
+  put(w){ return this.tx("readwrite", s => s.put(w)); },
+  del(id){ return this.tx("readwrite", s => s.delete(id)); },
+};
+
+/* ─── 로컬 파일 → 길이·썸네일 ──────────────────────────── */
+function probe(src){
+  return new Promise(ok => {
+    const v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.crossOrigin = "anonymous"; v.src = src;
+    const done = (thumb) => { ok({ duration: v.duration, thumb, vertical: v.videoHeight > v.videoWidth }); v.removeAttribute("src"); v.load(); };
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1.5, (v.duration || 0) * 0.15); };
+    v.onseeked = () => { try { const c = document.createElement("canvas"); const w = 640;
+        c.width = w; c.height = Math.round(w * (v.videoHeight / v.videoWidth || 9/16));
+        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); done(c.toDataURL("image/jpeg", .8)); }
+      catch { done(null); } };
+    v.onerror = () => ok({ duration:0, thumb:null });
+    setTimeout(() => ok({ duration: v.duration || 0, thumb:null }), 8000);
+  });
+}
+
+/* ─── 상태 ─────────────────────────────────────────────── */
+/* 기본 탭 '대표 작업'은 세로 숏폼을 빼고 보여준다. 숏폼은 '숏폼' 탭에 모은다. */
+const FEAT = "대표 작업", SHORT = "숏폼";
+const isVirtual = c => c === FEAT || c === SHORT;
+let works = [], cat = FEAT, query = "", current = null;
+const blobUrls = new Map();
+const srcOf = w => w.blob ? (blobUrls.get(w.id) || (blobUrls.set(w.id, URL.createObjectURL(w.blob)), blobUrls.get(w.id))) : w.src;
+
+async function load(){
+  const fixed = FIXED_WORKS.map((f, i) => { const p = parseUrl(f.url) || { kind:"url", src:f.url };
+    const enc = u => u && !/^(https?:|data:|blob:)/.test(u) ? encodeURI(u) : u;  // 공백·한글 파일명 대응
+    return { id:"fixed-" + i, fixed:true, createdAt: f.date ? Date.parse(f.date + "-01") : -i, ...f, ...p,
+      src: enc(p.src), thumb: enc(f.thumb || p.thumb), tags: f.tags || [] }; });
+  let saved = [];
+  try { await DB.open(); saved = await DB.all() || []; } catch(e){ console.warn(e); toast("이 브라우저에서는 업로드 저장을 쓸 수 없습니다"); }
+  works = [...fixed, ...saved];
+  // 고정 작업 중 길이를 모르는 mp4는 뒤에서 채운다
+  works.filter(w => w.fixed && w.kind === "url" && (!w.duration || !w.thumb)).forEach(async w => {
+    const r = await probe(w.src); w.duration ||= r.duration; w.thumb ||= r.thumb; render(); });
+  render();
+}
+
+/* ─── 렌더 ─────────────────────────────────────────────── */
+function hl(text){ const t = esc(text); if (!query) return t;
+  const q = esc(query).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return t.replace(new RegExp(q, "gi"), m => `<mark>${m}</mark>`); }
+
+function render(){
+  const cats = [...new Set(works.map(w => w.category).filter(Boolean))];
+  // 숏폼만 있는 카테고리(예: 인터뷰 숏폼)는 '숏폼' 탭과 겹치므로 탭에서 뺀다
+  const tabCats = cats.filter(c => works.some(w => w.category === c && !w.vertical));
+  const nShort = works.filter(w => w.vertical).length;
+  const tabs = [FEAT, ...tabCats, ...(nShort ? [SHORT] : [])];
+  if (!tabs.includes(cat)) cat = FEAT;
+  const countOf = c => c === FEAT ? works.length - nShort : c === SHORT ? nShort : works.filter(w => w.category === c).length;
+  $("#tabs").innerHTML = tabs.map(c =>
+    `<button class="tab" role="tab" aria-selected="${c === cat}" data-cat="${esc(c)}">${esc(c)} <span style="opacity:.6">${countOf(c)}</span></button>`).join("");
+  $("#catList").innerHTML = cats.map(c => `<option value="${esc(c)}">`).join("");
+
+  $("#statCount").textContent = works.length;
+  const total = works.reduce((a, w) => a + (w.duration || 0), 0);
+  $("#statTime").textContent = total ? (total >= 3600 ? (total/3600).toFixed(1) + "시간" : Math.max(1, Math.round(total/60)) + "분") : "—";
+  $("#statCat").textContent = cats.length;
+
+  const q = query.toLowerCase();
+  // 검색할 때는 '대표 작업' 탭에서도 숏폼까지 찾는다
+  const inTab = w => cat === FEAT ? (!w.vertical || !!q) : cat === SHORT ? !!w.vertical : w.category === cat;
+  let list = works.filter(w => inTab(w) &&
+    (!q || [w.title, w.client, w.role, w.category, ...(w.tags || [])].join(" ").toLowerCase().includes(q)));
+  const sort = $("#sort").value;
+  list.sort(sort === "title" ? (a, b) => a.title.localeCompare(b.title, "ko")
+    : sort === "old" ? (a, b) => (a.createdAt||0) - (b.createdAt||0) : (a, b) => (b.createdAt||0) - (a.createdAt||0));
+
+  const grid = $("#grid");
+  if (!works.length){
+    grid.innerHTML = ADMIN
+      ? `<div class="empty"><b>아직 올린 영상이 없습니다</b>첫 작업을 올려 포트폴리오를 시작해 주세요.<br><button class="btn btn-primary btn-lg" data-open-upload>영상 업로드</button></div>`
+      : `<div class="empty"><b>작업을 준비하고 있습니다</b>곧 영상이 올라옵니다.</div>`;
+    return;
+  }
+  if (!list.length){ grid.innerHTML = `<div class="empty"><b>검색 결과가 없습니다</b>다른 단어로 검색해 주세요.</div>`; return; }
+  const badge = { youtube:"YouTube", vimeo:"Vimeo" };
+  grid.innerHTML = list.map(w => `
+    <button class="card" data-id="${esc(w.id)}">
+      <div class="thumb${w.vertical ? " v" : ""}">
+        ${w.thumb && w.vertical ? `<div class="blur" style="background-image:url('${esc(w.thumb)}')"></div>` : ""}
+        ${w.thumb ? `<img src="${esc(w.thumb)}" alt="" loading="lazy">` :
+          `<div class="ph"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M5 8h22v16H5zM13 12v8l7-4z" stroke="currentColor" stroke-width="1.6"/></svg></div>`}
+        ${badge[w.kind] ? `<span class="src">${badge[w.kind]}</span>` : ""}
+        ${w.duration ? `<span class="dur">${fmtDur(w.duration)}</span>` : ""}
+        <div class="play"><i><svg width="18" height="18" viewBox="0 0 18 18"><path d="M5 3l10 6-10 6z" fill="#fff"/></svg></i></div>
+      </div>
+      <h3>${hl(w.title)}</h3>
+      <div class="meta">${[w.client, w.category, fmtDate(w.date)].filter(Boolean).map(x => `<span>${hl(x)}</span>`).join("")}</div>
+    </button>`).join("");
+}
+
+/* ─── 재생 ─────────────────────────────────────────────── */
+function openDim(el){ el.classList.add("on"); requestAnimationFrame(() => el.classList.add("show")); document.body.style.overflow = "hidden"; }
+function closeDim(el){ el.classList.remove("show"); setTimeout(() => { el.classList.remove("on");
+  if (el.id === "playerDim") $("#stage").innerHTML = ""; }, 200); document.body.style.overflow = ""; }
+
+function play(id){
+  const w = works.find(x => x.id === id); if (!w) return; current = w;
+  $("#stage").innerHTML =
+    /* YouTube·Vimeo는 웹 주소가 없는 페이지(file://)에서 재생을 막는다(YouTube 오류 153) → 바로가기로 대체 */
+    (w.kind === "youtube" || w.kind === "vimeo") && location.protocol === "file:" ?
+      `<div class="blocked" style="${w.thumb ? `background-image:url('${esc(w.thumb)}')` : ""}"><div>
+        <b>파일로 연 페이지에서는 ${w.kind === "youtube" ? "YouTube" : "Vimeo"} 영상이 재생되지 않습니다</b>
+        <span>배포한 사이트나 '미리보기.bat'으로 열면 여기서 바로 재생됩니다.</span>
+        <a class="btn btn-white btn-lg" href="${w.kind === "youtube" ? "https://youtu.be/" + w.vid : "https://vimeo.com/" + w.vid}" target="_blank" rel="noopener">${w.kind === "youtube" ? "YouTube" : "Vimeo"}에서 보기 ↗</a>
+      </div></div>` :
+    w.kind === "youtube" ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.vid}?autoplay=1&rel=0&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>` :
+    w.kind === "vimeo" ? `<iframe src="https://player.vimeo.com/video/${w.vid}?autoplay=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>` :
+    `<video src="${esc(srcOf(w))}" controls autoplay playsinline ${w.thumb ? `poster="${esc(w.thumb)}"` : ""}></video>`;
+  $("#pTitle").textContent = w.title;
+  $("#pMeta").innerHTML = [w.client, w.role, w.category, fmtDate(w.date), fmtDur(w.duration)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
+  $("#pTags").innerHTML = (w.tags || []).map(t => `<span class="chip">#${esc(t)}</span>`).join("");
+  $("#pDesc").textContent = w.desc || "";
+  $("#pEdit").hidden = $("#pDel").hidden = !!w.fixed;
+  $("#playerDim .player").classList.toggle("v", !!w.vertical);
+  openDim($("#playerDim"));
+}
+
+/* ─── 업로드 / 수정 ────────────────────────────────────── */
+let mode = "file", pending = null, editing = null;
+function setMode(m){ mode = m;
+  document.querySelectorAll("#seg button").forEach(b => b.setAttribute("aria-selected", b.dataset.mode === m));
+  $("#modeFile").hidden = m !== "file"; $("#modeLink").hidden = m !== "link"; }
+function resetDrop(){ const d = $("#drop"); d.classList.remove("has");
+  d.innerHTML = `<input type="file" id="file" accept="video/*" hidden>
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 21V7m0 0-6 6m6-6 6 6M6 21v4h20v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>
+    <b>영상 파일을 끌어다 놓거나 클릭해 선택해 주세요</b><span>MP4 · MOV · WebM — 이 브라우저에 저장됩니다</span>`;
+  $("#file").onchange = e => e.target.files[0] && takeFile(e.target.files[0]); }
+
+function openUpload(w){
+  editing = w || null; pending = null; $("#upForm").reset(); resetDrop();
+  $("#upTitle").textContent = w ? "작업 정보 수정" : "영상 업로드";
+  $("#saveBtn").textContent = w ? "저장" : "올리기";
+  $("#seg").hidden = !!w; $("#modeFile").hidden = $("#modeLink").hidden = !!w;
+  if (w){ $("#title").value = w.title; $("#cat").value = w.category || ""; $("#client").value = w.client || "";
+    $("#role2").value = w.role || ""; $("#date").value = w.date || ""; $("#tags").value = (w.tags || []).join(", "); $("#desc").value = w.desc || ""; }
+  else { setMode(mode); $("#date").value = new Date().toISOString().slice(0, 7); if (!isVirtual(cat)) $("#cat").value = cat; }
+  openDim($("#upDim"));
+}
+
+async function takeFile(f){
+  if (!f.type.startsWith("video/")) return toast("영상 파일만 올릴 수 있습니다");
+  progress(30); const url = URL.createObjectURL(f); const info = await probe(url); URL.revokeObjectURL(url); progress(100);
+  pending = { blob:f, duration:info.duration, thumb:info.thumb, name:f.name, vertical:!!info.vertical };
+  if (!$("#title").value) $("#title").value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+  const d = $("#drop"); d.classList.add("has");
+  d.innerHTML = `${info.thumb ? `<img src="${info.thumb}" alt="">` : ""}<div><b>${esc(f.name)}</b>
+    <span>${(f.size/1048576).toFixed(1)}MB${info.duration ? " · " + fmtDur(info.duration) : ""}</span></div>
+    <button type="button" class="btn btn-outline" style="margin-left:auto" id="reFile">변경</button>`;
+  $("#reFile").onclick = e => { e.preventDefault(); pending = null; resetDrop(); };
+}
+
+$("#upForm").onsubmit = async e => {
+  e.preventDefault();
+  const meta = { title:$("#title").value.trim(), category:$("#cat").value.trim(), client:$("#client").value.trim(),
+    role:$("#role2").value.trim(), date:$("#date").value, desc:$("#desc").value.trim(),
+    tags:$("#tags").value.split(",").map(s => s.trim().replace(/^#/, "")).filter(Boolean) };
+  if (!meta.title) return toast("제목을 입력해 주세요");
+  let w;
+  if (editing){ w = { ...editing, ...meta }; }
+  else if (mode === "file"){ if (!pending) return toast("영상 파일을 선택해 주세요");
+    w = { id:uid(), kind:"file", blob:pending.blob, fileName:pending.name, vertical:pending.vertical, duration:pending.duration, thumb:pending.thumb, createdAt:Date.now(), ...meta }; }
+  else { const p = parseUrl($("#url").value); if (!p) return toast("영상 링크를 확인해 주세요");
+    w = { id:uid(), createdAt:Date.now(), ...p, ...meta };
+    if (p.kind === "url"){ progress(40); const r = await probe(p.src); w.duration = r.duration; w.thumb = r.thumb; progress(100); } }
+  $("#saveBtn").disabled = true; progress(60);
+  try { await DB.put(w); }
+  catch(err){ console.error(err); $("#saveBtn").disabled = false; progress(100);
+    return toast(err && err.name === "QuotaExceededError" ? "저장 공간이 부족합니다" : "저장하지 못했습니다"); }
+  progress(100); $("#saveBtn").disabled = false;
+  works = editing ? works.map(x => x.id === w.id ? w : x) : [...works, w];
+  closeDim($("#upDim")); if (editing) closeDim($("#playerDim"));
+  render(); toast(editing ? "수정했습니다" : "영상을 올렸습니다");
+};
+
+/* ─── 이벤트 ───────────────────────────────────────────── */
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.closest("[data-open-upload]")) return openUpload();
+  if (t.closest("[data-close]") || t.classList.contains("dim")) return closeDim(t.closest(".dim"));
+  const card = t.closest(".card"); if (card) return play(card.dataset.id);
+  const tab = t.closest(".tab"); if (tab){ cat = tab.dataset.cat; render(); }
+  const sb = t.closest("#seg button"); if (sb) setMode(sb.dataset.mode);
+  if (t.closest("#nav a")) $("#nav").classList.remove("open");
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".dim.on").forEach(closeDim); });
+$("#pEdit").onclick = () => openUpload(current);
+$("#pDel").onclick = async () => {
+  if (!current || current.fixed) return;
+  await DB.del(current.id); works = works.filter(w => w.id !== current.id);
+  if (blobUrls.has(current.id)){ URL.revokeObjectURL(blobUrls.get(current.id)); blobUrls.delete(current.id); }
+  closeDim($("#playerDim")); render(); toast("삭제했습니다");
+};
+$("#q").oninput = e => { query = e.target.value.trim(); render(); };
+$("#searchForm").onsubmit = e => { e.preventDefault(); $("#works").scrollIntoView(); };
+$("#sort").onchange = render;
+$("#menuBtn").onclick = () => $("#nav").classList.toggle("open");
+$("#url").oninput = e => { const p = parseUrl(e.target.value);
+  $("#urlHint").textContent = !e.target.value ? "유튜브는 썸네일이 자동으로 채워집니다." :
+    p ? ({ youtube:"YouTube 영상으로 인식했습니다", vimeo:"Vimeo 영상으로 인식했습니다", url:"영상 파일 주소로 인식했습니다" })[p.kind] : "지원하지 않는 주소입니다"; };
+
+const drop = $("#drop");
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) takeFile(f); });
+// 업로드 창이 닫혀 있어도 페이지에 파일을 끌어다 놓으면 바로 업로드 창을 연다
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", e => { e.preventDefault(); if (!ADMIN || drop.contains(e.target)) return;
+  const f = e.dataTransfer.files[0]; if (f && f.type.startsWith("video/")){ mode = "file"; openUpload(); takeFile(f); } });
+
+/* 테마: 시스템 설정을 따르고, 버튼으로 뒤집는다 */
+function setTheme(t){ document.documentElement.dataset.theme = t; $("#themeBtn").textContent = t === "dark" ? "라이트 모드" : "다크 모드"; localStorage.setItem("theme", t); }
+$("#themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+setTheme(localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+/* 프로필 채우기 */
+document.title = `${PROFILE.name} — 영상 포트폴리오`;
+$("#brandName").textContent = PROFILE.name;
+$("#role").textContent = PROFILE.role;
+$("#headline").innerHTML = esc(PROFILE.headline).replace(/\n/g, "<br>");
+$("#lead").textContent = PROFILE.lead;
+$("#bio").textContent = PROFILE.bio;
+$("#facts").innerHTML = PROFILE.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+$("#contactLine").innerHTML = `<a href="mailto:${esc(PROFILE.email)}">${esc(PROFILE.email)}</a>`;
+$("#links").innerHTML = `<a class="btn btn-white btn-lg" href="mailto:${esc(PROFILE.email)}">메일 보내기</a>` +
+  PROFILE.links.map(([k, u]) => `<a class="btn btn-outline-dark btn-lg" href="${esc(u)}" target="_blank" rel="noopener">${esc(k)}</a>`).join("");
+$("#webGrid").innerHTML = WEB_PROJECTS.map(w => `
+  <a class="site" href="${esc(w.url)}" target="_blank" rel="noopener">
+    <div class="shot"><img src="${esc(w.shot)}" alt="${esc(w.name)} 화면" loading="lazy"><span class="go">사이트 보기 ↗</span></div>
+    <h3>${esc(w.name)}</h3>
+    <p class="what">${esc(w.what)}</p>
+    <div class="meta">${[w.org, w.when, w.note].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</div>
+    <div class="chips">${w.scope.map(([n, k]) => `<span class="chip ${k}">${esc(n)}</span>`).join("")}</div>
+  </a>`).join("");
+$("#career").innerHTML = (PROFILE.career || []).map(([when, org, pos, what]) =>
+  `<li><span class="when">${esc(when)}</span><b>${esc(org)}<small>${esc(pos)}</small></b><p>${esc(what)}</p></li>`).join("");
+document.body.classList.toggle("admin", ADMIN);
+
+/* 브라우저에 올린 작업 → 배포용 FIXED_WORKS 코드로 복사 */
+$("#exportBtn").onclick = async () => {
+  const mine = works.filter(w => !w.fixed);
+  if (!mine.length) return toast("브라우저에 올린 작업이 없습니다");
+  const urlOf = w => w.kind === "file" ? "videos/" + (w.fileName || w.title + ".mp4")
+    : w.kind === "youtube" ? "https://youtu.be/" + w.vid : w.kind === "vimeo" ? "https://vimeo.com/" + w.vid : w.src;
+  const pick = w => Object.fromEntries(Object.entries({ title:w.title, category:w.category, url:urlOf(w), client:w.client,
+    role:w.role, date:w.date, tags:w.tags && w.tags.length ? w.tags : undefined, desc:w.desc }).filter(([, v]) => v));
+  const code = mine.map(w => "  " + JSON.stringify(pick(w)) + ",").join("\n");
+  try { await navigator.clipboard.writeText(code); toast(`${mine.length}개 작업을 복사했습니다 — FIXED_WORKS 안에 붙여넣어 주세요`); }
+  catch { prompt("아래 내용을 복사해 FIXED_WORKS 안에 붙여넣어 주세요", code); }
+};
+$("#foot").textContent = `© ${new Date().getFullYear()} ${PROFILE.name}`;
+
+load();
+</script>
+</body>
+</html>
